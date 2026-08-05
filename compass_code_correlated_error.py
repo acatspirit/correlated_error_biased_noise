@@ -1,7 +1,8 @@
 from matplotlib.lines import Line2D
 import numpy as np
 from pymatching import Matching
-from beliefmatching import BeliefMatching
+# from beliefmatching import BeliefMatching
+# import beliefmatching
 import matplotlib.pyplot as plt
 from matplotlib import colormaps
 from matplotlib.colors import Normalize
@@ -2502,7 +2503,7 @@ def get_data_DCC(
 ######################
 
 
-def full_error_plot(full_df, curr_eta, curr_l, curr_num_shots, noise_model, CD_type, file, corr_decoding=False, py_corr=False, loglog=False, averaging=True, circuit_level=False, plot_by_l=False):
+def full_error_plot(full_df, curr_eta, curr_l, curr_num_shots, noise_model, CD_type, file, corr_decoding=False, py_corr=False, enable_belief_matching=False, loglog=False, averaging=True, circuit_level=False, plot_by_l=False):
     """Make a plot of all errors given a df with unedited contents of an entire CSV.
         :param full_df: pandas DataFrame with unedited contents from CSV
         :param curr_eta: current noise bias to filter DataFrame
@@ -2537,6 +2538,8 @@ def full_error_plot(full_df, curr_eta, curr_l, curr_num_shots, noise_model, CD_t
         filtered_df = filtered_df[filtered_df['error_type'].isin(['X_MEM_PY', 'Z_MEM_PY', 'TOTAL_MEM_PY'])]
     elif corr_decoding:
         filtered_df = filtered_df[filtered_df['error_type'].isin(['X_MEM_CORR', 'Z_MEM_CORR', 'TOTAL_MEM_CORR'])]
+    elif enable_belief_matching:
+        filtered_df = filtered_df[filtered_df['error_type'].isin(['X_MEM_BM', 'Z_MEM_BM', 'TOTAL_MEM_BM'])]
     else:
         if circuit_level:
             filtered_df = filtered_df[filtered_df['error_type'].isin(['X_MEM', 'Z_MEM', 'TOTAL_MEM'])]
@@ -4156,7 +4159,7 @@ def get_threshold(
 def get_prob_scale(corr_type, eta):
     """ extract the amount to be scaled by given a noise bias and the type of error
     """
-    prob_scale = {'X': 0.5/(1+eta), 'Z': (1+2*eta)/(2*(1+eta)), 'CORR_XZ': 1, 'CORR_ZX':1, 'TOTAL':1, 'TOTAL_MEM':1, 'X_MEM':  1, 'Z_MEM': 1, 'TOTAL_MEM_PY':1, 'X_MEM_PY':1, 'Z_MEM_PY':1,'TOTAL_MEM_CORR':1, 'X_MEM_CORR':1, 'Z_MEM_CORR':1} # TOTAL_MEM 4/3 factor of total mem is due to code_cap pauli channel scalling factor in stim, remove this?
+    prob_scale = {'X': 0.5/(1+eta), 'Z': (1+2*eta)/(2*(1+eta)), 'CORR_XZ': 1, 'CORR_ZX':1, 'TOTAL':1, 'TOTAL_MEM':1, 'X_MEM':  1, 'Z_MEM': 1, 'TOTAL_MEM_PY':1, 'X_MEM_PY':1, 'Z_MEM_PY':1,'TOTAL_MEM_CORR':1, 'X_MEM_CORR':1, 'Z_MEM_CORR':1, 'TOTAL_MEM_BM':1, 'X_MEM_BM':1, 'Z_MEM_BM':1} # TOTAL_MEM 4/3 factor of total mem is due to code_cap pauli channel scalling factor in stim, remove this?
     return prob_scale[corr_type]
 
 def get_thresholds_from_data_exactish(p_th_init_dict, p_range, output_file):
@@ -5299,6 +5302,69 @@ if __name__ == "__main__":
         (6,1000, "X_MEM_PY", "ZXXZonSqu", "circuit_level"):0.02697, (6,1000, "Z_MEM_PY", "ZXXZonSqu", "circuit_level"):0.00466, (6,1000, "TOTAL_MEM_PY", "ZXXZonSqu", "circuit_level"):0.02719,
 
     }
+
+    p_th_init_bias_preserving_CL_bm = {
+        ######### eta = 0.5 ################
+        (2,0.5, "X_MEM_BM", "SC", "circuit_level"):0.00866, (2,0.5, "Z_MEM_BM", "SC", "circuit_level"):0.00949, (2,0.5, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00896, 
+        (4,0.5, "X_MEM_BM", "SC", "circuit_level"):0.01028, (4,0.5, "Z_MEM_BM", "SC", "circuit_level"):0.00614, (4,0.5, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00660,
+        (6,0.5, "X_MEM_BM", "SC", "circuit_level"):0.01140, (6,0.5, "Z_MEM_BM", "SC", "circuit_level"):0.00455, (6,0.5, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00474,
+
+        ######### eta = 10 ################
+        (2,10, "X_MEM_BM", "SC", "circuit_level"):0.00758, (2,10, "Z_MEM_BM", "SC", "circuit_level"):0.02860, (2,10, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00759,
+        (4,10, "X_MEM_BM", "SC", "circuit_level"):0.01109, (4,10, "Z_MEM_BM", "SC", "circuit_level"):0.01769, (4,10, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01111,
+        (6,10, "X_MEM_BM", "SC", "circuit_level"):0.01293, (6,10, "Z_MEM_BM", "SC", "circuit_level"):0.01258, (6,10, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01293,
+
+        ######### eta = 50 ###############
+        (2,50, "X_MEM_BM", "SC", "circuit_level"):0.00737, (2,50, "Z_MEM_BM", "SC", "circuit_level"):0.00736, (2,50, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00744,
+        (4,50, "X_MEM_BM", "SC", "circuit_level"):0.01149, (4,50, "Z_MEM_BM", "SC", "circuit_level"):0.00354, (4,50, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01159,
+        (6,50, "X_MEM_BM", "SC", "circuit_level"):0.01355, (6,50, "Z_MEM_BM", "SC", "circuit_level"):0.02960, (6,50, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01359,
+
+        ######### eta = 100 ###############
+        (2,100, "X_MEM_BM", "SC", "circuit_level"):0.00744, (2,100, "Z_MEM_BM", "SC", "circuit_level"):0.00736, (2,100, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00744,
+        (4,100, "X_MEM_BM", "SC", "circuit_level"):0.01146, (4,100, "Z_MEM_BM", "SC", "circuit_level"):0.00354, (4,100, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01153,
+        (6,100, "X_MEM_BM", "SC", "circuit_level"):0.01366, (6,100, "Z_MEM_BM", "SC", "circuit_level"):0.00466, (6,100, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01374,
+        ######### eta = 500 ###############
+        (2,500, "X_MEM_BM", "SC", "circuit_level"):0.00737, (2,500, "Z_MEM_BM", "SC", "circuit_level"):0.00736, (2,500, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00737,
+        (4,500, "X_MEM_BM", "SC", "circuit_level"):0.01156, (4,500, "Z_MEM_BM", "SC", "circuit_level"):0.00354, (4,500, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01149,
+        (6,500, "X_MEM_BM", "SC", "circuit_level"):0.01365, (6,500, "Z_MEM_BM", "SC", "circuit_level"):0.00466, (6,500, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01372,
+
+        ######### eta = 1000 ###############
+        (2,1000, "X_MEM_BM", "SC", "circuit_level"):0.00739, (2,1000, "Z_MEM_BM", "SC", "circuit_level"):0.00736, (2,1000, "TOTAL_MEM_BM", "SC", "circuit_level"):0.00744,
+        (4,1000, "X_MEM_BM", "SC", "circuit_level"):0.01139, (4,1000, "Z_MEM_BM", "SC", "circuit_level"):0.00354, (4,1000, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01139,
+        (6,1000, "X_MEM_BM", "SC", "circuit_level"):0.01392, (6,1000, "Z_MEM_BM", "SC", "circuit_level"):0.00466, (6,1000, "TOTAL_MEM_BM", "SC", "circuit_level"):0.01381,
+
+        #
+        # ZXXZonSqu
+        #
+        ######### eta = 0.5 ################
+        (2,0.5, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00919, (2,0.5, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00910, (2,0.5, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00917,
+        (4,0.5, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01072, (4,0.5, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00602, (4,0.5, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00629,
+        (6,0.5, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01165, (6,0.5, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00462, (6,0.5, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00471,
+
+        ######### eta = 10 ################
+        (2,10, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01371, (2,10, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01418, (2,10, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01405,
+        (4,10, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01680, (4,10, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00952, (4,10, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01222, 
+        (6,10, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01796, (6,10, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00798, (6,10, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01019, 
+        ######### eta = 50 ###############
+        (2,50, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01690, (2,50, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01762, (2,50, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01737, 
+        (4,50, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02047, (4,50, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01396, (4,50, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01931,
+        (6,50, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02129, (6,50, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01389, (6,50, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01980,
+
+        ######### eta = 100 ###############
+        (2,100, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01771, (2,100, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01901, (2,100, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01826,
+        (4,100, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02129, (4,100, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01938, (4,100, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02088,
+        (6,100, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02245, (6,100, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01695, (6,100, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02189,
+        ######### eta = 500 ###############
+        (2,500, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01884, (2,500, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02567, (2,500, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02002,
+        (4,500, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02295, (4,500, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00354, (4,500, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02270,
+        (6,500, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02390, (6,500, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00466, (6,500, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02401,
+
+        ######### eta = 1000 ###############
+        (2,1000, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.01894, (2,1000, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02185, (2,1000, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02048,
+        (4,1000, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02320, (4,1000, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00354, (4,1000, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02322,
+        (6,1000, "X_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02502, (6,1000, "Z_MEM_BM", "ZXXZonSqu", "circuit_level"):0.00466, (6,1000, "TOTAL_MEM_BM", "ZXXZonSqu", "circuit_level"):0.02619,
+
+    }
     #### parameters
 
 
@@ -5370,26 +5436,26 @@ if __name__ == "__main__":
         p_init_d_temp = p_th_init_bias_preserving_CL_pycorr
     else:
         p_init_d_temp = p_th_init_bias_preserving_CL
-    get_data_DCC_chat(circuit_data=circuit_data,
-                    corr_decoding=corr_decoding,
-                    noise_model=noise_model,
-                    d_list=d_list,
-                    l_list=l_list,
-                    eta_list=eta_list,
-                    cd_list=cd_list,
-                    corr_list=corr_list,
-                    total_num_shots=total_num_shots,
-                    p_list=p_list,
-                    p_th_init_d=None,
-                    pymatch_corr=py_corr,
-                    fully_biased=True,
-                    n_p = n_p,
-                    p_range=p_range,
-                    chunk_size=chunk_size,
-                    resume=True,
-                    shots_per_task=None,
-                    enable_belief_matching=enable_belief_matching
-                    )
+    # get_data_DCC_chat(circuit_data=circuit_data,
+    #                 corr_decoding=corr_decoding,
+    #                 noise_model=noise_model,
+    #                 d_list=d_list,
+    #                 l_list=l_list,
+    #                 eta_list=eta_list,
+    #                 cd_list=cd_list,
+    #                 corr_list=corr_list,
+    #                 total_num_shots=total_num_shots,
+    #                 p_list=p_list,
+    #                 p_th_init_d=None,
+    #                 pymatch_corr=py_corr,
+    #                 fully_biased=True,
+    #                 n_p = n_p,
+    #                 p_range=p_range,
+    #                 chunk_size=chunk_size,
+    #                 resume=True,
+    #                 shots_per_task=None,
+    #                 enable_belief_matching=enable_belief_matching
+    #                 )
     # get_data_DCC(circuit_data, corr_decoding, noise_model, d_list, l_list, eta_list, cd_list, corr_list, total_num_shots, p_list=p_list, p_th_init_d=None, pymatch_corr=py_corr, fully_biased=True, enable_belief_matching=enable_belief_matching, max_bp_iters = max_bp_iters)
 
     # run this once you have data and want to combo it to one csv
@@ -5410,24 +5476,25 @@ if __name__ == "__main__":
 
 
     # params to plot
-    # eta = 1000
-    # l = 6
+    l = 6
+    eta = 1000
+    CD_type = "ZXXZonSqu"
 
 
-    # curr_num_shots = 10 # the file has 20408 for the 3,5 and 30303 for the 2,4,6 and 52631 for pycorr
-    # noise_model = "circuit_level"
-    # CD_type = "ZXXZonSqu"
-    # py_corr = True # whether to use pymatching correlated decoder for circuit data
-    # corr_decoding = False # whether to get data for correlated decoding using my decoder
-    # error_type = "TOTAL_MEM_PY" # which type of error to plot, choose from ['X_MEM', 'Z_MEM', 'TOTAL_MEM', 'TOTAL_PY_MEM', 'TOTAL_MEM_PY_CORR']
-    # p_range = 0.00125
-    # # p_range = 0.003
+    curr_num_shots = 10 # the file has 20408 for the 3,5 and 30303 for the 2,4,6 and 52631 for pycorr
+    noise_model = "circuit_level"
+    py_corr = False # whether to use pymatching correlated decoder for circuit data
+    corr_decoding = False # whether to get data for correlated decoding using my decoder
+    enable_belief_matching = True
+    error_type = "TOTAL_MEM_BM" # which type of error to plot, choose from ['X_MEM', 'Z_MEM', 'TOTAL_MEM', 'TOTAL_PY_MEM', 'TOTAL_MEM_PY_CORR']
+    p_range = 0.00125
+    # p_range = 0.003
 
     
 
 
 
-    # df = pd.read_csv(output_file)
+    df = pd.read_csv(output_file)
     
     # plot_df = full_df[
     # (full_df['l'] == 2) &
@@ -5457,19 +5524,20 @@ if __name__ == "__main__":
     #         print(f"\nerr={err}, d={d}")
     #         print(agg[['p', 'total_shots', 'logical_error_rate']].to_string(index=False))
 
-    # full_error_plot(
-    #     full_df=df,
-    #     curr_eta=eta,
-    #     curr_l=l,
-    #     curr_num_shots=None,
-    #     noise_model=noise_model,
-    #     CD_type=CD_type,
-    #     file=output_file,
-    #     corr_decoding=corr_decoding,
-    #     py_corr=py_corr,
-    #     circuit_level=circuit_data,
-    #     loglog=True,
-    # )
+    full_error_plot(
+        full_df=df,
+        curr_eta=eta,
+        curr_l=l,
+        curr_num_shots=None,
+        noise_model=noise_model,
+        CD_type=CD_type,
+        file=output_file,
+        corr_decoding=corr_decoding,
+        py_corr=py_corr,
+        enable_belief_matching=enable_belief_matching,
+        circuit_level=circuit_data,
+        loglog=True,
+    )
 
 
     # make a plot for specific thresholds
