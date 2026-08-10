@@ -5494,7 +5494,7 @@ if __name__ == "__main__":
 
 
 
-    df = pd.read_csv(output_file)
+    # df = pd.read_csv(output_file)
     
     # plot_df = full_df[
     # (full_df['l'] == 2) &
@@ -5564,13 +5564,13 @@ if __name__ == "__main__":
     # suffix_to_remove="_PY"
     # )
 
-    eta_threshold_plot_compare_deformations_and_decoder_2x2(
-    eta_df,
-    cd_type_list=["SC", "ZXXZonSqu"],
-    noise_model="circuit_level",
-    error_type = "TOTAL_MEM_BM",
-    suffix_to_remove="_BM"
-    )
+    # eta_threshold_plot_compare_deformations_and_decoder_2x2(
+    # eta_df,
+    # cd_type_list=["SC", "ZXXZonSqu"],
+    # noise_model="circuit_level",
+    # error_type = "TOTAL_MEM_BM",
+    # suffix_to_remove="_BM"
+    # )
 
     # eta_delta_threshold_gap_plot_compare_deformations_and_decoder(
     # eta_df,
