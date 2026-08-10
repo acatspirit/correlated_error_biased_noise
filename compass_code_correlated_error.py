@@ -1600,7 +1600,7 @@ def get_data(
     resume=True,
     fully_biased=True,
     enable_belief_matching=False,
-    max_bp_iters=20
+    max_bp_iters=60
 ):
     """Generate logical error-rate data in chunks, with resume support.
 
@@ -1818,7 +1818,7 @@ def write_data(
     resume=True,
     fully_biased=True,
     enable_belief_matching=False,
-    max_bp_iters=20
+    max_bp_iters=60
 ):
     """Write data incrementally to CSV while the job runs.
 
@@ -3365,7 +3365,7 @@ def eta_threshold_plot_compare_deformations_and_decoder_2x2(
         "X": "X",
     }
 
-    decoder_titles = ["MWPM", "Correlated MWPM"]
+    decoder_titles = ["MWPM", "Correlated MWPM"] # change to fit which decoder you are using
 
     for row_idx, cd_type in enumerate(cd_type_list):
         df_cd = df[df['CD_type'] == cd_type]
@@ -5524,20 +5524,20 @@ if __name__ == "__main__":
     #         print(f"\nerr={err}, d={d}")
     #         print(agg[['p', 'total_shots', 'logical_error_rate']].to_string(index=False))
 
-    full_error_plot(
-        full_df=df,
-        curr_eta=eta,
-        curr_l=l,
-        curr_num_shots=None,
-        noise_model=noise_model,
-        CD_type=CD_type,
-        file=output_file,
-        corr_decoding=corr_decoding,
-        py_corr=py_corr,
-        enable_belief_matching=enable_belief_matching,
-        circuit_level=circuit_data,
-        loglog=True,
-    )
+    # full_error_plot(
+    #     full_df=df,
+    #     curr_eta=eta,
+    #     curr_l=l,
+    #     curr_num_shots=None,
+    #     noise_model=noise_model,
+    #     CD_type=CD_type,
+    #     file=output_file,
+    #     corr_decoding=corr_decoding,
+    #     py_corr=py_corr,
+    #     enable_belief_matching=enable_belief_matching,
+    #     circuit_level=circuit_data,
+    #     loglog=True,
+    # )
 
 
     # make a plot for specific thresholds
@@ -5548,7 +5548,7 @@ if __name__ == "__main__":
     # print(p_th, pth_error)
 
     # get_thresholds_from_data_exactish(p_th_init_bias_preserving_CL_pycorr, p_range, output_file)
-    # eta_df = pd.read_csv("/Users/ariannameinking/Documents/Brown_Research/correlated_error_biased_noise/thresholds_bias_preserving.csv")
+    eta_df = pd.read_csv("/Users/ariannameinking/Documents/Brown_Research/correlated_error_biased_noise/thresholds_bias_preserving.csv")
     # eta_df_code_cap = pd.read_csv("/Users/ariannameinking/Documents/Brown_Research/correlated_error_biased_noise/all_thresholds_per_eta_elongated.csv")
     # eta_threshold_plot_totalmem_compare_deformations(
     # eta_df,
@@ -5564,20 +5564,20 @@ if __name__ == "__main__":
     # suffix_to_remove="_PY"
     # )
 
-    # eta_threshold_plot_compare_deformations_and_decoder_2x2(
-    # eta_df,
-    # cd_type_list=["SC", "ZXXZonSqu"],
-    # noise_model="circuit_level",
-    # error_type = "TOTAL_MEM_PY",
-    # suffix_to_remove="_PY"
-    # )
+    eta_threshold_plot_compare_deformations_and_decoder_2x2(
+    eta_df,
+    cd_type_list=["SC", "ZXXZonSqu"],
+    noise_model="circuit_level",
+    error_type = "TOTAL_MEM_BM",
+    suffix_to_remove="_BM"
+    )
 
     # eta_delta_threshold_gap_plot_compare_deformations_and_decoder(
     # eta_df,
     # cd_type_list=["SC", "ZXXZonSqu"],
     # noise_model="circuit_level",
-    # error_type = "TOTAL_MEM_PY",
-    # suffix_to_remove="_PY"
+    # error_type = "TOTAL_MEM_BM",
+    # suffix_to_remove="_BM"
     # )
 
     # eta_threshold_plot_compare_error_types(
@@ -5591,7 +5591,8 @@ if __name__ == "__main__":
     # eta_df,
     # cd_type_list=["SC", "ZXXZonSqu"],
     # noise_model="circuit_level",
-    # error_type = "TOTAL_MEM_PY",
+    # error_type = "TOTAL_MEM_BM",
+    # suffix_to_remove='_BM'
     # )
     
     # p_range_df = df[(df['p'] <= pth0 + p_range) & (df["p"] >= pth0 - p_range)]
