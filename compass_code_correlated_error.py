@@ -151,12 +151,14 @@ class CorrelatedDecoder:
         # Syndrome for X errors and decoding
         syndrome_x = err_vec_x @ self.H_z.T % 2 # convention: this should be called a z syndrome
         correction_x = M_z.decode_batch(syndrome_x)
-        num_errors_x = np.sum((correction_x + err_vec_x) @ self.log_z % 2) 
+        log_errors_x = (correction_x + err_vec_x) @ self.log_z % 2
+        num_errors_x = np.sum(log_errors_x) 
         
         # Syndrome for Z errors and decoding
         syndrome_z = err_vec_z @ self.H_x.T % 2 # convention: this should be called an x syndrome
         correction_z = M_x.decode_batch(syndrome_z)
-        num_errors_z = np.sum((correction_z + err_vec_z) @ self.log_x % 2)
+        log_errors_z = (correction_z + err_vec_z) @ self.log_x % 2
+        num_errors_z = np.sum(log_errors_z)
 
         
         # Decode Z errors correlated
@@ -168,14 +170,14 @@ class CorrelatedDecoder:
             updated_weights = np.ones(correction_x.shape)
             updated_weights[np.nonzero(correction_x)] = new_weight
             
-            num_errors_xz_corr = 0
+            log_errors_xz_corr = np.zeros_like(err_vec_z)
 
             for i in range(shots): # update the matching graph to decode Z errors 
                 M_xz_corr = Matching.from_check_matrix(self.H_x, weights=updated_weights[i]) # updated weights set erasure to 0
                 correction_xz_corr = M_xz_corr.decode(syndrome_z[i]) # Changed to syndrome_z post first review
-                num_errors_xz_corr += np.sum((correction_xz_corr + err_vec_z[i]) @ self.log_x % 2)
-            
-            num_errors_corr = num_errors_xz_corr + num_errors_x # should be or, not added
+                log_errors_xz_corr[i] = (correction_xz_corr + err_vec_z[i]) @ self.log_x % 2 # updated from first review to allow logical OR
+
+            num_errors_corr = np.sum(log_errors_xz_corr | log_errors_x) # changed from a blank sum after first review
         
         # Decode X errors correlated
         if self.corr_type == "CORR_ZX": # correct Z errors first then X errors
@@ -186,15 +188,16 @@ class CorrelatedDecoder:
             updated_weights = np.ones(correction_z.shape)
             updated_weights[np.nonzero(correction_z)] = new_weight
             num_errors_zx_corr = 0
+            log_errors_zx_corr = np.zeros_like(err_vec_x)
 
             for i in range(shots):
                 M_zx_corr = Matching.from_check_matrix(self.H_z, weights=updated_weights[i]) # updated weights set erasure to 0
                 correction_zx_corr = M_zx_corr.decode(syndrome_x[i]) # changed to syndrome_x post first review
-                num_errors_zx_corr += np.sum((correction_zx_corr + err_vec_x[i]) @ self.log_z % 2)
+                log_errors_zx_corr[i] = (correction_zx_corr + err_vec_x[i]) @ self.log_z % 2
             
-            num_errors_corr = num_errors_zx_corr + num_errors_z
+            num_errors_corr = np.sum(log_errors_zx_corr | log_errors_z) # changed to be an or post review
         
-        num_errors_tot = num_errors_x + num_errors_z # do I need to change this? - yes it should be an or
+        num_errors_tot = np.sum(log_errors_x | log_errors_z) # changed to be an or post review
 
         return num_errors_x, num_errors_z, num_errors_corr, num_errors_tot
 
