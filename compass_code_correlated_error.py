@@ -149,18 +149,18 @@ class CorrelatedDecoder:
         err_vec_z = np.array([err[1] for err in err_vec])
         
         # Syndrome for X errors and decoding
-        syndrome_x = err_vec_x @ self.H_z.T % 2
+        syndrome_x = err_vec_x @ self.H_z.T % 2 # convention: this should be called a z syndrome
         correction_x = M_z.decode_batch(syndrome_x)
-        num_errors_x = np.sum((correction_x + err_vec_x) @ self.log_z % 2)
+        num_errors_x = np.sum((correction_x + err_vec_x) @ self.log_z % 2) 
         
         # Syndrome for Z errors and decoding
-        syndrome_z = err_vec_z @ self.H_x.T % 2
+        syndrome_z = err_vec_z @ self.H_x.T % 2 # convention: this should be called an x syndrome
         correction_z = M_x.decode_batch(syndrome_z)
         num_errors_z = np.sum((correction_z + err_vec_z) @ self.log_x % 2)
 
         
         # Decode Z errors correlated
-        if self.corr_type == "CORR_XZ": # correct Z errors after correcting X errors
+        if self.corr_type == "CORR_XZ": # correct X errors first, then Z errors
             cond_prob = 0.5 # the conditional probability of Z error given a X error
             new_weight = np.log((1-cond_prob)/cond_prob)
             
@@ -170,16 +170,16 @@ class CorrelatedDecoder:
             
             num_errors_xz_corr = 0
 
-            for i in range(shots):
+            for i in range(shots): # update the matching graph to decode Z errors 
                 M_xz_corr = Matching.from_check_matrix(self.H_x, weights=updated_weights[i]) # updated weights set erasure to 0
-                correction_xz_corr = M_xz_corr.decode(syndrome_x[i])
+                correction_xz_corr = M_xz_corr.decode(syndrome_z[i]) # Changed to syndrome_z post first review
                 num_errors_xz_corr += np.sum((correction_xz_corr + err_vec_z[i]) @ self.log_x % 2)
             
-            num_errors_corr = num_errors_xz_corr + num_errors_x
+            num_errors_corr = num_errors_xz_corr + num_errors_x # should be or, not added
         
         # Decode X errors correlated
-        if self.corr_type == "CORR_ZX": # correct X errors after correcting Z errors
-            cond_prob = 1/(2*self.eta+1) # the conditional probability of X error given a Z error
+        if self.corr_type == "CORR_ZX": # correct Z errors first then X errors
+            cond_prob = 1/(2*self.eta+1) # the conditional probability of X error given a Z error, this is the p that gets fed to the LLR
             new_weight = np.log((1-cond_prob)/cond_prob)
 
             # Prepare weights and syndrome for X errors
@@ -189,12 +189,12 @@ class CorrelatedDecoder:
 
             for i in range(shots):
                 M_zx_corr = Matching.from_check_matrix(self.H_z, weights=updated_weights[i]) # updated weights set erasure to 0
-                correction_zx_corr = M_zx_corr.decode(syndrome_z[i])
+                correction_zx_corr = M_zx_corr.decode(syndrome_x[i]) # changed to syndrome_x post first review
                 num_errors_zx_corr += np.sum((correction_zx_corr + err_vec_x[i]) @ self.log_z % 2)
             
             num_errors_corr = num_errors_zx_corr + num_errors_z
         
-        num_errors_tot = num_errors_x + num_errors_z # do I need to change this?
+        num_errors_tot = num_errors_x + num_errors_z # do I need to change this? - yes it should be an or
 
         return num_errors_x, num_errors_z, num_errors_corr, num_errors_tot
 
