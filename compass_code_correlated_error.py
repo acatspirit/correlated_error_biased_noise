@@ -1856,14 +1856,29 @@ def write_data(
         else:
             prefix = "circuit_level"
 
-        d_tag = "_".join(str(d) for d in d_list)
-        p_tag = "_".join(f"{float(p):.8f}" for p in p_list)
+        # d_tag = "_".join(str(d) for d in d_list)
+        # p_tag = "_".join(f"{float(p):.8f}" for p in p_list)
 
         data_file = (
             f"circuit_data/{prefix}"
             # f"_l{l}_eta{eta}_cd{cd_type}_d{d_tag}_p{p_tag}.csv"
             f"_l{l}_eta{eta}_cd{cd_type}_{ID}.csv"
         )
+    else:
+        os.makedirs("code_cap_data", exist_ok=True)
+        
+        if pymatch_corr:
+            prefix = "py_corr"
+        elif corr_decoding:
+            prefix = "corr"
+        else:
+            prefix = "code_cap"
+
+        data_file = (
+            f"code_cap_data/{prefix}"
+            f"_l{l}_eta{eta}_corr{corr_type}_{ID}.csv"
+        )
+
 
     if overwrite and os.path.isfile(data_file):
         os.remove(data_file)
