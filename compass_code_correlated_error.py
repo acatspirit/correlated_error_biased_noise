@@ -5385,28 +5385,29 @@ if __name__ == "__main__":
     # p_list = np.logspace(-2.5, -1.5, 40)
     # p_list = None
 
-    l_list = [2,4,6] # elongation params, do 3 and 5 in another batch
+    l_list = [2,3,4,5,6] # elongation params, do 3 and 5 in another batch
     d_list = [11,13,15,17,19] # code distances
-    eta_list = [0.5,10,50,100,500,1000] # noise bias
-    cd_list = ["SC", "ZXXZonSqu"] # clifford deformation types
-    corr_type = "TOTAL_MEM_PY" # which type of correlation to use, depending on the type of decoder. Choose from ['CORR_XZ', 'CORR_ZX', 'TOTAL', 'TOTAL_MEM', 'TOTAL_PY_CORR', 'TOTAL_MEM_CORR']
-    error_type = "TOTAL_MEM_PY" # which type of error to plot
+    eta_list = [0.5, 0.75, 1, 2,3,5,7] # noise bias
+    # cd_list = ["SC", "ZXXZonSqu"] # clifford deformation types
+    cd_list = ["SC"]
+    corr_type = "TOTAL_MEM" # which type of correlation to use, depending on the type of decoder. Choose from ['CORR_XZ', 'CORR_ZX', 'TOTAL', 'TOTAL_MEM', 'TOTAL_PY_CORR', 'TOTAL_MEM_CORR']
+    error_type = "TOTAL_MEM" # which type of error to plot
     # num_shots = 66666
     corr_list = ['CORR_XZ', 'CORR_ZX']
-    corr_type_list = ['X_MEM', 'Z_MEM', 'TOTAL_MEM']  
+    # corr_type_list = ['X_MEM', 'Z_MEM', 'TOTAL_MEM']  
+    corr_type_list = ['CORR_XZ', 'CORR_ZX', 'TOTAL']
     noise_model = "circuit_level"
     py_corr = False # whether to use pymatching correlated decoder for circuit data
     # py_corr_list = [True, False] # whether to use pymatching correlated decoder for circuit data, do both in separate batches
-    circuit_data = True # whether circuit level or code cap data is desired
-    corr_decoding = False # whether to get data for correlated decoding (corrxz or corrzx), or circuit level (X/Z mem or X/Z mem py)
-    enable_belief_matching = True # whether to decode with the belief matching algorithm
+    circuit_data = False # whether circuit level or code cap data is desired
+    corr_decoding = True # whether to get data for correlated decoding (corrxz or corrzx), or circuit level (X/Z mem or X/Z mem py)
+    enable_belief_matching = False # whether to decode with the belief matching algorithm
     max_bp_iters = 30
-    total_num_shots = 10**6
-    chunk_size=10**3
-    n_p = 30
+    total_num_shots = 10**3
+    chunk_size=10
+    n_p = 15
     # p_range=0.00125
-    p_range = 0.00125
-    p_list = np.logspace(-3,-1.5,n_p)
+    p_list = np.logspace(-1.5,-0.5,n_p)
 
 
 
@@ -5439,26 +5440,26 @@ if __name__ == "__main__":
         p_init_d_temp = p_th_init_bias_preserving_CL_pycorr
     else:
         p_init_d_temp = p_th_init_bias_preserving_CL
-    # get_data_DCC_chat(circuit_data=circuit_data,
-    #                 corr_decoding=corr_decoding,
-    #                 noise_model=noise_model,
-    #                 d_list=d_list,
-    #                 l_list=l_list,
-    #                 eta_list=eta_list,
-    #                 cd_list=cd_list,
-    #                 corr_list=corr_list,
-    #                 total_num_shots=total_num_shots,
-    #                 p_list=p_list,
-    #                 p_th_init_d=None,
-    #                 pymatch_corr=py_corr,
-    #                 fully_biased=True,
-    #                 n_p = n_p,
-    #                 p_range=p_range,
-    #                 chunk_size=chunk_size,
-    #                 resume=True,
-    #                 shots_per_task=None,
-    #                 enable_belief_matching=enable_belief_matching
-    #                 )
+    get_data_DCC_chat(circuit_data=circuit_data,
+                    corr_decoding=corr_decoding,
+                    noise_model=noise_model,
+                    d_list=d_list,
+                    l_list=l_list,
+                    eta_list=eta_list,
+                    cd_list=cd_list,
+                    corr_list=corr_list,
+                    total_num_shots=total_num_shots,
+                    p_list=p_list,
+                    p_th_init_d=None,
+                    pymatch_corr=py_corr,
+                    fully_biased=True,
+                    n_p = n_p,
+                    p_range=p_range,
+                    chunk_size=chunk_size,
+                    resume=True,
+                    shots_per_task=None,
+                    enable_belief_matching=enable_belief_matching
+                    )
     # get_data_DCC(circuit_data, corr_decoding, noise_model, d_list, l_list, eta_list, cd_list, corr_list, total_num_shots, p_list=p_list, p_th_init_d=None, pymatch_corr=py_corr, fully_biased=True, enable_belief_matching=enable_belief_matching, max_bp_iters = max_bp_iters)
 
     # run this once you have data and want to combo it to one csv
@@ -5478,20 +5479,20 @@ if __name__ == "__main__":
 
 
 
-    # params to plot
-    l = 6
-    eta = 1000
-    CD_type = "ZXXZonSqu"
+    # # params to plot
+    # l = 6
+    # eta = 1000
+    # CD_type = "ZXXZonSqu"
 
 
-    curr_num_shots = 10 # the file has 20408 for the 3,5 and 30303 for the 2,4,6 and 52631 for pycorr
-    noise_model = "circuit_level"
-    py_corr = False # whether to use pymatching correlated decoder for circuit data
-    corr_decoding = False # whether to get data for correlated decoding using my decoder
-    enable_belief_matching = True
-    error_type = "TOTAL_MEM_BM" # which type of error to plot, choose from ['X_MEM', 'Z_MEM', 'TOTAL_MEM', 'TOTAL_PY_MEM', 'TOTAL_MEM_PY_CORR']
-    p_range = 0.00125
-    # p_range = 0.003
+    # curr_num_shots = 10 # the file has 20408 for the 3,5 and 30303 for the 2,4,6 and 52631 for pycorr
+    # noise_model = "circuit_level"
+    # py_corr = False # whether to use pymatching correlated decoder for circuit data
+    # corr_decoding = False # whether to get data for correlated decoding using my decoder
+    # enable_belief_matching = True
+    # error_type = "TOTAL_MEM_BM" # which type of error to plot, choose from ['X_MEM', 'Z_MEM', 'TOTAL_MEM', 'TOTAL_PY_MEM', 'TOTAL_MEM_PY_CORR']
+    # p_range = 0.00125
+    # # p_range = 0.003
 
     
 
