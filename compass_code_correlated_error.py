@@ -5404,9 +5404,10 @@ if __name__ == "__main__":
     enable_belief_matching = False # whether to decode with the belief matching algorithm
     max_bp_iters = 30
     total_num_shots = 10**3
-    chunk_size=10
+    chunk_size=10**3
     n_p = 15
-    # p_range=0.00125
+    p_range=None
+    p_init_d = None
     p_list = np.logspace(-1.5,-0.5,n_p)
 
 
@@ -5450,9 +5451,9 @@ if __name__ == "__main__":
                     corr_list=corr_list,
                     total_num_shots=total_num_shots,
                     p_list=p_list,
-                    p_th_init_d=None,
+                    p_th_init_d=p_init_d,
                     pymatch_corr=py_corr,
-                    fully_biased=True,
+                    fully_biased=False,
                     n_p = n_p,
                     p_range=p_range,
                     chunk_size=chunk_size,
@@ -5552,7 +5553,7 @@ if __name__ == "__main__":
     # print(p_th, pth_error)
 
     # get_thresholds_from_data_exactish(p_th_init_bias_preserving_CL_pycorr, p_range, output_file)
-    eta_df = pd.read_csv("/Users/ariannameinking/Documents/Brown_Research/correlated_error_biased_noise/thresholds_bias_preserving.csv")
+    # eta_df = pd.read_csv("/Users/ariannameinking/Documents/Brown_Research/correlated_error_biased_noise/thresholds_bias_preserving.csv")
     # eta_df_code_cap = pd.read_csv("/Users/ariannameinking/Documents/Brown_Research/correlated_error_biased_noise/all_thresholds_per_eta_elongated.csv")
     # eta_threshold_plot_totalmem_compare_deformations(
     # eta_df,
